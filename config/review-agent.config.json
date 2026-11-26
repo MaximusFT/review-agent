@@ -1,0 +1,40 @@
+{
+  "org": "YOUR_GITHUB_ORG",
+  "mode": "manual",
+  "includeDrafts": false,
+  "maxNonBotReviewsPerRun": 2,
+  "botAuthors": [
+    "dependabot[bot]",
+    "renovate[bot]",
+    "app/dependabot"
+  ],
+  "autoApproveDependencyBots": true,
+  "publishReviews": false,
+  "recordStateInDryRun": false,
+  "requireAllChecksPassing": true,
+  "enableLargeDiffRisk": false,
+  "skipAlreadyReviewedHeadSha": true,
+  "largeChangeFileThreshold": 30,
+  "largeChangeLineThreshold": 1000,
+  "dependencyFileAllowList": [
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "npm-shrinkwrap.json",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "gradle.properties",
+    "requirements.txt",
+    "poetry.lock",
+    "Pipfile",
+    "Pipfile.lock",
+    "go.mod",
+    "go.sum",
+    "Cargo.toml",
+    "Cargo.lock"
+  ],
+  "ignoreRepos": [],
+  "allowRepos": []
+}

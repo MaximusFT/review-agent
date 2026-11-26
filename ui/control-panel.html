@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review Agent Workspace</title>
+    <link rel="stylesheet" href="/control-panel.css" />
+    <script defer src="/assets/lucide.js"></script>
+    <script defer src="/control-panel.js"></script>
+    <script defer src="/workspace-tools.js"></script>
+  </head>
+  <body>
+    <div class="app-shell" id="appShell" data-view="reviews">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-brand">
+          <div class="brand"><i data-lucide="git-pull-request" aria-hidden="true"></i><h1>Review Agent</h1></div>
+          <button id="refresh" class="icon-button" title="Refresh workspace" aria-label="Refresh workspace"><i data-lucide="refresh-cw"></i></button>
+        </div>
+        <div class="sidebar-status"><span class="muted">Scheduled reviewer</span><span id="serviceStatus" class="status">Loading</span></div>
+        <button id="newReviewButton" class="primary new-review-button" aria-controls="newPanel" aria-current="false"><i data-lucide="plus"></i>New review</button>
+        <div id="jobProgress" class="job-progress" role="status" hidden></div>
+        <div class="sidebar-section-heading"><h2>Pull requests</h2><span id="prCount" class="count">0</span></div>
+        <div class="pr-toolbar"><label class="search"><i data-lucide="search"></i><input id="prSearch" type="search" placeholder="Filter pull requests" aria-label="Filter pull requests" /></label><select id="prListFilter" aria-label="PR list"><option value="workspace">Saved PRs</option><option value="open">Open</option><option value="closed">Closed / merged</option><option value="archived">Archived</option></select></div>
+        <p id="reviewSummary" class="muted pr-summary"></p>
+        <div id="prTabs" class="pr-list" role="tablist" aria-orientation="vertical" aria-label="Saved pull requests"></div>
+        <nav class="sidebar-nav" role="tablist" aria-label="Workspace views">
+          <button id="settingsTab" role="tab" aria-controls="settingsPanel" aria-selected="false" data-view="settings"><i data-lucide="settings-2"></i>Settings</button>
+          <button id="connectionsTab" role="tab" aria-controls="connectionsPanel" aria-selected="false" data-view="connections"><i data-lucide="plug"></i>Connections</button>
+          <button id="sandboxTab" role="tab" aria-controls="sandboxPanel" aria-selected="false" data-view="sandbox"><i data-lucide="flask-conical"></i>Sandbox</button>
+        </nav>
+      </aside>
+      <main class="workspace">
+        <div id="notice" role="status" hidden></div>
+        <section id="newPanel" class="view new-review" aria-labelledby="newReviewHeading" hidden>
+          <div class="view-heading"><h2 id="newReviewHeading">Review a pull request</h2><p class="muted">Runs a private review in the background. Results stay as local drafts; nothing is published.</p></div>
+          <form id="reviewRequest" class="review-request"><div class="request-row"><label class="field">PR URL or reference<input id="reviewTarget" required placeholder="https://github.com/owner/repo/pull/42" autocomplete="off" /></label><span class="check-with-help"><label class="check"><input id="reviewIncludeAI" type="checkbox" checked />Include AI</label><span id="includeAIHelp"></span></span><button type="submit" class="primary"><i data-lucide="scan-search"></i>Review privately</button></div>
+          <fieldset class="review-conditions"><legend>Skip this review when<span id="reviewConditionsHelp"></span></legend><label class="check"><input id="reviewRequireChecks" type="checkbox" />CI checks are not passing</label><label class="check"><input id="reviewRequireThreads" type="checkbox" />Review threads are unresolved</label><label class="check"><input id="reviewSkipDrafts" type="checkbox" />PR is a draft</label></fieldset>
+          <p class="muted form-hint">Paste a PR link or write <code>owner/repo#42</code>. The review runs in the background; results stay as local drafts and nothing is sent to GitHub until you confirm.</p>
+          <details class="ticket-options"><summary>Ticket requirements (optional)</summary><p class="muted form-hint">Read a Jira issue or paste acceptance criteria. The AI compares the changed code with each criterion and shows evidence. Missing criteria are never invented.</p><div class="request-row"><label class="field">Jira issue<input id="reviewIssue" placeholder="PROJ-123 or its Jira URL" autocomplete="off" /></label><button type="button" id="loadJira"><i data-lucide="download"></i>Read Jira</button></div><label class="field">Acceptance criteria<textarea id="reviewCriteria" rows="3" maxlength="20000" placeholder="Exact criteria, one per line. Leave empty to fetch them through Jira MCP."></textarea></label><div id="jiraPreview" class="muted" aria-live="polite"></div></details>
+        </form>
+          <details id="reviewHistory" class="review-history" hidden><summary>Recent checks</summary><div id="reviewHistoryItems"></div></details>
+        </section>
+        <section id="reviewsPanel" class="view" aria-label="Pull request review">
+          <div id="prContent" role="tabpanel"><div class="empty-state"><i data-lucide="inbox"></i><h2>No reviewed pull requests yet</h2></div></div>
+        </section>
+        <section id="settingsPanel" class="view" role="tabpanel" aria-labelledby="settingsTab" hidden>
+          <section class="review-schedule" aria-labelledby="scheduleHeading"><div class="section-heading"><h2 id="scheduleHeading">Scheduled reviewer</h2><span id="scheduleStatus" class="status"></span></div><p class="muted schedule-intro">Runs every hour in the background. It reviews open PRs where you are a requested reviewer and rechecks tracked PRs after new commits. <strong>Manual</strong> keeps every result as a local draft for you. <strong>Automatic</strong> also publishes results to GitHub as an automated review.</p><div class="schedule-options"><h3>Active conditions</h3><ul id="scheduleOptionsSummary"></ul><p class="muted">You can change these conditions each time you start the reviewer.</p></div><div class="actions"><button id="startManual"><i data-lucide="user-check"></i>Start manual</button><button id="startAutomatic"><i data-lucide="zap"></i>Start automatic</button><button id="stopService"><i data-lucide="square"></i>Stop reviewer</button></div></section>
+          <details class="diagnostics" aria-label="Diagnostics"><summary>Service diagnostics</summary>
+        <div class="diagnostic-tabs" role="tablist" aria-label="Diagnostic views">
+          <button id="activityTab" role="tab" aria-controls="activityPane" aria-selected="true" data-diagnostic="activity">Activity</button>
+          <button id="logsTab" role="tab" aria-controls="logsPane" aria-selected="false" data-diagnostic="logs">Service logs</button>
+          <button id="statusTab" role="tab" aria-controls="statusPane" aria-selected="false" data-diagnostic="status">Last status</button>
+        </div>
+        <div id="activityPane" role="tabpanel" aria-labelledby="activityTab"><div id="activityFeed"></div></div>
+        <div id="logsPane" role="tabpanel" aria-labelledby="logsTab" hidden><pre id="serviceLogs">No logs loaded.</pre></div>
+        <div id="statusPane" role="tabpanel" aria-labelledby="statusTab" hidden><pre id="rawStatus"></pre></div>
+      </details>
+          <div class="section-heading"><div><h2>Review rules</h2><span id="rulesVersion" class="muted"></span></div><div class="actions"><button id="addRule"><i data-lucide="plus"></i>Add rule</button><button id="saveRules" class="primary"><i data-lucide="save"></i>Save rules</button></div></div>
+        <div class="personal-instructions"><div class="field"><div class="field-heading" id="personalInstructionsHeading"><label for="personalInstructions">Personal review instructions</label><span id="personalProviderStatus" class="status warning">AI not connected</span></div><textarea id="personalInstructions" rows="6" maxlength="12000" dir="auto" aria-describedby="rule-help-personalInstructions" placeholder="For example: Check that functions stay under 80 lines. Flag overly complex functions and explain how to simplify them. Pay particular attention to missing error handling."></textarea></div><p id="personalProviderMessage" class="muted"></p></div>
+        <div class="field"><div class="field-heading" id="ignoredFilesHeading"><label for="ignoredFiles">Ignored file patterns</label></div><textarea id="ignoredFiles" rows="2" spellcheck="false" aria-describedby="rule-help-ignoredFiles"></textarea></div>
+        <details id="ruleExamples" class="rule-examples"></details>
+        <div class="settings-layout"><div id="ruleList" class="rule-list"></div><div id="ruleEditor"></div></div>
+        </section>
+        <section id="connectionsPanel" class="view" role="tabpanel" aria-labelledby="connectionsTab" hidden>
+        <div class="section-heading"><div><h2>Connections</h2><span id="connectionsCheckedAt" class="muted">Not checked yet</span></div><button id="checkConnections"><i data-lucide="refresh-cw"></i>Check connections</button></div>
+        <p class="muted connections-note">Status belongs to this local application. VS Code chat tools and MCP connections are separate. Checking does not install tools, start a review, or send code to AI.</p>
+        <div class="actions connection-actions"><button id="checkAI"><i data-lucide="brain-circuit"></i>Check AI with sample</button></div><div id="connectionList" class="connection-list" aria-live="polite"></div>
+        <p id="connectionRuntime" class="muted"></p>
+      </section>
+        <section id="sandboxPanel" class="view" role="tabpanel" aria-labelledby="sandboxTab" hidden><div class="section-heading"><h2>Rule sandbox</h2></div><form id="sandboxRequest"><div class="request-row"><label class="field">File path<input id="sandboxFilename" required value="src/example.js" /></label><label class="field">Input format<select id="sandboxFormat"><option value="code">Code: all lines are added</option><option value="diff">Unified diff</option></select></label><label class="check"><input id="sandboxIncludeAI" type="checkbox" />Include AI</label></div><label class="field">Code or diff<textarea id="sandboxCode" rows="10" required maxlength="50000" spellcheck="false" placeholder="Paste a code sample or unified diff. Nothing will be executed or published."></textarea></label><button type="submit" class="primary"><i data-lucide="play"></i>Test saved rules</button></form><div id="sandboxProgress" role="status"></div><div id="sandboxResult" aria-live="polite"></div></section>
+      </main>
+    </div>
+    <dialog id="startDialog" aria-labelledby="startTitle"><form method="dialog"><h2 id="startTitle">Start reviewer</h2><p id="startText"></p>
+      <fieldset class="start-options"><legend>Which PRs to review</legend>
+        <div class="option-row" id="optionSkipDraftsRow"><label class="check"><input type="checkbox" id="optionSkipDrafts" />Skip draft PRs</label></div>
+        <div class="option-row" id="optionRequireChecksRow"><label class="check"><input type="checkbox" id="optionRequireChecks" />Skip PRs whose CI checks are not passing</label></div>
+        <div class="option-row" id="optionRequireThreadsRow"><label class="check"><input type="checkbox" id="optionRequireThreads" />Skip PRs with unresolved review threads</label></div>
+      </fieldset>
+      <fieldset class="start-options" id="startApproval"><legend>Approval</legend>
+        <div class="option-row" id="optionAutoApproveRow"><label class="check"><input type="checkbox" id="optionAutoApprove" />Approve clean PRs automatically</label></div>
+        <p class="muted">When off, clean PRs are marked <strong>Approval suggested</strong> in your list and you approve them yourself.</p>
+      </fieldset>
+      <p class="muted start-note">Draft PRs and PRs without passing CI are never published to, even when they are reviewed. Their results stay as local drafts.</p>
+      <div class="actions"><button value="cancel">Cancel</button><button id="startConfirm" class="primary" value="confirm">Start</button></div></form></dialog>
+    <dialog id="confirmDialog"><form method="dialog"><h2 id="confirmTitle">Confirm action</h2><p id="confirmText"></p><div class="actions"><button value="cancel">Cancel</button><button id="confirmAction" class="primary" value="confirm">Confirm</button></div></form></dialog>
+  </body>
+</html>

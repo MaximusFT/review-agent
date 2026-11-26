@@ -1,0 +1,31 @@
+{
+  "name": "review-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local GitHub pull request review assistant with human-controlled publishing",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "panel": "node bin/panel.js start",
+    "panel:stop": "node bin/panel.js stop",
+    "panel:restart": "node bin/panel.js restart",
+    "panel:status": "node bin/panel.js status",
+    "panel:open": "node bin/panel.js open",
+    "panel:logs": "node bin/panel.js logs",
+    "panel:foreground": "node src/control-panel-server.js",
+    "review:dry": "zsh scripts/macos/run-dry-once.sh",
+    "test": "node --test tests/review-agent.test.js",
+    "test:ui": "node --test tests/control-panel.test.js",
+    "check": "node --check bin/panel.js && for f in src/*.js ui/*.js tests/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "diff": "^9.0.0",
+    "lucide": "^1.69.0",
+    "safe-regex2": "^5.1.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.64.1"
+  }
+}
