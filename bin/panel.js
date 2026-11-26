@@ -39,6 +39,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function start() {
   const existing = runningPid();
   if (existing) { console.log(`Panel already running (pid ${existing}): ${URL_}`); return 0; }
+  if (await responds()) { console.error(`Port ${PORT} is already used by another application. Set "port" in config/panel.config.json or REVIEW_AGENT_PANEL_PORT.`); return 1; }
   fs.mkdirSync(STATE_DIR, { recursive: true });
   const log = fs.openSync(LOG_FILE, 'a');
   const child = spawn(process.execPath, [SERVER], { cwd: ROOT, detached: true, windowsHide: true, stdio: ['ignore', log, log] });

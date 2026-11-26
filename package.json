@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local GitHub pull request review assistant with human-controlled publishing",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },

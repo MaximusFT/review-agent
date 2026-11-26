@@ -2,7 +2,7 @@
 
 A local, experimental PR review application. It is not a hosted service and makes no production-readiness claim. Product principle: **AI drafts. Engineers decide.** Useful evidence and context matter more than the number of comments.
 
-Read [AGENTS.md](../AGENTS.md) before implementing changes and the [README](../README.md) for setup, workflows and the AI adapter protocol.
+Read [AGENTS.md](../AGENTS.md) before implementing changes. Setup and workflows are described in [SETUP.md](SETUP.md) and [USER-GUIDE.md](USER-GUIDE.md); the AI adapter protocol is in [AI-ADAPTER.md](AI-ADAPTER.md).
 
 ## Processes
 
@@ -82,14 +82,14 @@ Technology: CommonJS, Node.js 22+ built-ins, no framework.
 - Large npm JSON lockfiles use base/head structural comparison; findings quote summary evidence and are general comments only. URL credentials and query details are stripped from summaries.
 - Jira descriptions, criteria, parents, related issues and comments retain provenance. Missing criteria are never invented. Wiki matches are supplementary context.
 
-## Known Gaps
+## Limitations
 
-- Two regression tests are intentionally skipped; they describe missing capabilities, not delivered protections: the legacy attention-item queue schema, and context-specific varied wording. When implementing one, remove its skip reason and make it pass.
-- Unpublished drafts can be archived after a completed reanalysis stops reporting them. Retaining them as "not confirmed by recheck" until a human decides is proposed, not implemented.
 - Duplicate detection is conservative text/marker/location matching, not semantic understanding.
-- The scheduled reviewer service is macOS-only.
+- The scheduled reviewer service is available on macOS only.
 - Local drafts are not shared between users or computers.
-- No measured accuracy or speed improvement is claimed. Passing tests does not establish accuracy on real PRs.
+- Passing tests does not establish accuracy on real pull requests.
+
+Planned work, including the capabilities described by the two skipped regression tests, is tracked in [TODO.md](../TODO.md).
 
 ## Verification
 

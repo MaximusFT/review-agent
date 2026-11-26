@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="${0:A:h:h:h}"
-LABEL="com.github.review-agent.team"
+LABEL="com.review-agent.scheduler"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 STATE_DIR="$ROOT/.state"
 LOCK_FILE="$STATE_DIR/review-agent.lock"

@@ -76,7 +76,7 @@ The CLI is run with tools, shell, file and network access denied. Do not copy an
 
 ## Custom AI Adapter
 
-For a provider other than Copilot, set `REVIEW_AGENT_AI_COMMAND` to the absolute path of an approved executable. The application calls it directly, without a shell or arguments, and sends one JSON request on stdin. The request and response contract is documented in the [README](../README.md) under the personal-instructions adapter protocol. Prompts are sent to whichever model the adapter uses, so it must be approved for the code you review.
+For a provider other than Copilot, set `REVIEW_AGENT_AI_COMMAND` to the absolute path of an approved executable. The application calls it directly, without a shell or arguments, and sends one JSON request on stdin. The request and response contract is documented in [AI-ADAPTER.md](AI-ADAPTER.md). Prompts are sent to whichever model the adapter uses, so it must be approved for the code you review.
 
 ## Jira via Atlassian MCP
 
@@ -108,7 +108,7 @@ Status becomes `ready` after a successful page read. Access to each page is re-c
 
 ### Atlassian MCP configuration
 
-1. Install a local stdio Atlassian MCP server through your approved process. This project was verified with `mcp-atlassian` 0.21.1:
+1. Install a local stdio Atlassian MCP server through your approved process. Tested with `mcp-atlassian` 0.21.1:
 
    ```sh
    uv tool install mcp-atlassian==0.21.1
@@ -171,7 +171,7 @@ Follow the Jira/Confluence pattern:
 5. Register the row in `src/connections.js` with a truthful status and role.
 6. Treat a failed or partial result as a visible limitation. It must not permit approval, resolve earlier concerns or trigger automatic repeated calls.
 7. Test with a mocked MCP client and synthetic data. Tests must not need network or real credentials.
-8. Document setup in this file and update the README source layout.
+8. Document setup in this file and add the new module to [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Roadmap of Possible Integrations
 

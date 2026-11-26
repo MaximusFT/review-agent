@@ -121,7 +121,7 @@ test('recognizes a finding already published in a previous review', () => {
   assert.equal(findPublishedFinding(contractFinding, context).id, 42);
 });
 
-test('supersedes an older pending decision for the same PR', { skip: 'Historical requirement: the attention queue is not implemented in the imported engine' }, () => {
+test('supersedes an older pending decision for the same PR', { skip: 'Planned: attention-item queue (see TODO.md)' }, () => {
   const state = {
     version: 1,
     items: [{ id: 'old', prKey: 'org/repo#1', status: 'pending', createdAt: '2026-09-15T10:00:00Z' }],
@@ -187,7 +187,7 @@ test('still detects removed exports in hand-written modules', () => {
   assert.equal(analysis.findings[0].message, 'Export removed: RemovedPublicType. Validate all call sites and public API compatibility.');
 });
 
-test('uses stable but varied wording across PR contexts', { skip: 'Historical requirement: context-specific wording is not implemented in the imported engine' }, () => {
+test('uses stable but varied wording across PR contexts', { skip: 'Planned: context-specific comment wording (see TODO.md)' }, () => {
   const variants = new Set(
     Array.from({ length: 20 }, (_, index) => humanizeFinding(contractFinding, `org/repo#${index}`)),
   );
